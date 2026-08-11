@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transcriva | Meeting Intelligence Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20260811_23" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">T</div>
+        <div>
+          <div class="brand-name">Transcriva</div>
+          <div class="brand-sub">Meeting Intelligence</div>
+        </div>
+      </div>
+
+      <div class="profile-card">
+        <div class="avatar">A</div>
+        <div>
+          <div class="profile-name">Ayush Gautam</div>
+          <div class="profile-role">Admin</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav"></nav>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle" id="themeToggle">Dark mode: Brown</button>
+        <button class="ghost-btn" id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="auth-screen" id="authScreen">
+        <div class="auth-card glow-card">
+          <div class="auth-brand">
+            <div class="brand-mark large">T</div>
+            <div>
+              <div class="eyebrow">Meeting Intelligence Platform</div>
+              <h1>Select a demo profile</h1>
+              <p>Click any profile to open the workspace instantly. No username or password is needed.</p>
+            </div>
+          </div>
+
+          <div class="demo-section">
+            <div class="demo-section-head">
+              <span>Quick launch</span>
+              <strong>Demo profiles</strong>
+            </div>
+            <div class="demo-grid">
+              <button class="demo-card" data-demo-login="admin">
+                <span class="demo-avatar">👑</span>
+                <span class="demo-text">
+                  <strong>Ayush Gautam</strong>
+                  <small>Admin</small>
+                </span>
+              </button>
+              <button class="demo-card" data-demo-login="member-maria">
+                <span class="demo-avatar">🧑‍💼</span>
+                <span class="demo-text">
+                  <strong>Maria</strong>
+                  <small>Member</small>
+                </span>
+              </button>
+              <button class="demo-card" data-demo-login="member-rahul">
+                <span class="demo-avatar">💻</span>
+                <span class="demo-text">
+                  <strong>Rahul</strong>
+                  <small>Member</small>
+                </span>
+              </button>
+              <button class="demo-card" data-demo-login="member-anujha">
+                <span class="demo-avatar">👩‍💼</span>
+                <span class="demo-text">
+                  <strong>Anuja</strong>
+                  <small>Member</small>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-note" id="authError">Choose a profile to continue.</div>
+        </div>
+      </section>
+
+      <section class="workspace hidden" id="workspace">
+        <div class="analysis-status-bar hidden" id="analysisStatusBar"></div>
+        <header class="topbar">
+          <div>
+            <div class="eyebrow" id="pageEyebrow">Admin Workspace</div>
+            <h2 id="pageTitle">Good morning, Ayush Gautam</h2>
+            <p id="pageSubtitle">Here’s what’s happening with your team.</p>
+          </div>
+          <div class="topbar-actions">
+            <button class="ghost-btn" id="refreshBtn">Refresh</button>
+            <button class="primary-btn" id="newTaskBtn">+ New Task</button>
+          </div>
+        </header>
+
+        <section class="kpi-grid" id="kpiGrid"></section>
+
+        <section class="content-grid">
+          <div class="panel large-panel" id="primaryPanel"></div>
+          <div class="side-stack">
+            <div class="panel" id="secondaryPanel"></div>
+            <div class="panel" id="tertiaryPanel"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- New Task Modal -->
+  <div class="modal-overlay hidden" id="newTaskModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Create New Task</h3>
+        <button class="close-btn" id="closeNewTaskModal">&times;</button>
+      </div>
+      <form id="newTaskForm" class="field-grid">
+        <label>Task Title
+          <input type="text" id="taskTitleInput" placeholder="e.g. Prepare Q3 Marketing Deck" required />
+        </label>
+        <label>Description / Details
+          <textarea id="taskDescInput" rows="3" placeholder="Task summary or requirements..."></textarea>
+        </label>
+        <div class="field-grid two-col">
+          <label>Assignee
+            <select id="taskAssigneeInput">
+              <option value="Ayush Gautam">Ayush Gautam (Admin)</option>
+              <option value="Maria">Maria</option>
+              <option value="Rahul">Rahul</option>
+              <option value="Anuja">Anuja</option>
+              <option value="Unassigned">Unassigned</option>
+            </select>
+          </label>
+          <label>Priority
+            <select id="taskPriorityInput">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-grid two-col">
+          <label>Due Date
+            <input type="date" id="taskDueDateInput" />
+          </label>
+          <label>Source Meeting / Context
+            <input type="text" id="taskMeetingTitleInput" placeholder="e.g. Sprint Planning" />
+          </label>
+        </div>
+        <div id="newTaskError" style="color:#f87171; font-size:0.82rem; min-height:16px"></div>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="cancelNewTaskBtn">Cancel</button>
+          <button type="submit" class="primary-btn">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Review Suggestion Modal -->
+  <div class="modal-overlay hidden" id="reviewSuggestionModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Review AI Task Suggestion</h3>
+        <button class="close-btn" id="closeReviewModal">&times;</button>
+      </div>
+      <form id="reviewSuggestionForm" class="field-grid">
+        <input type="hidden" id="reviewSuggestionId" />
+        <label>Task Title
+          <input type="text" id="reviewTitleInput" required />
+        </label>
+        <label>Description
+          <textarea id="reviewDescInput" rows="3"></textarea>
+        </label>
+        <div class="field-grid two-col">
+          <label>Assignee
+            <select id="reviewAssigneeInput">
+              <option value="Ayush Gautam">Ayush Gautam (Admin)</option>
+              <option value="Maria">Maria</option>
+              <option value="Rahul">Rahul</option>
+              <option value="Anuja">Anuja</option>
+              <option value="Unassigned">Unassigned</option>
+            </select>
+          </label>
+          <label>Priority
+            <select id="reviewPriorityInput">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-grid two-col">
+          <label>Due Date
+            <input type="date" id="reviewDueDateInput" />
+          </label>
+          <label>Source Meeting
+            <input type="text" id="reviewMeetingTitleInput" />
+          </label>
+        </div>
+        <div id="reviewSaveError" style="color:#f87171; font-size:0.82rem; min-height:16px"></div>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="modalRejectSuggestionBtn" style="color:var(--danger)">Reject</button>
+          <button type="submit" class="primary-btn" id="modalApproveSuggestionBtn">Approve & Assign</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js?v=20260811_24"></script>
+</body>
+</html>

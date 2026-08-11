@@ -1,0 +1,46 @@
+# Transcriva AI dependency manifest
+# Install with: pip install -r Requirements.txt
+# Python 3.10 to 3.14 supported (3.12 recommended for production)
+
+# ── Audio / Video Acquisition & Slicing ───────────────────────────────────────
+yt-dlp>=2024.4.9                    # YouTube video/audio downloader
+pydub>=0.25.1                       # Audio format conversion & slicing
+audioop-lts>=0.2.1; python_version>='3.13'  # pydub needs audioop (removed in 3.13+)
+imageio-ffmpeg>=0.5.1               # Bundled FFmpeg binary (no system install needed)
+ffmpeg-python>=0.2.0                # FFmpeg python bindings
+
+# ── Local Speech-to-Text Engine (OpenAI Whisper) ──────────────────────────────
+openai-whisper>=20231117            # Local OpenAI Whisper STT model
+torch>=2.2.0                        # PyTorch tensor framework
+torchaudio>=2.2.0                   # Audio utilities for PyTorch
+
+# If your target laptop has NVIDIA GPU acceleration available, you can optionally
+# reinstall torch/torchaudio with the CUDA wheel from download.pytorch.org.
+
+# ── Translation ───────────────────────────────────────────────────────────────
+deep-translator>=1.11.4             # Text translation utilities
+
+# ── Local LLM Orchestration & LangChain ───────────────────────────────────────
+langchain>=0.2.0                    # LangChain LCEL orchestration
+langchain-core>=0.2.0               # Core primitives & prompts
+langchain-community>=0.2.0          # Community integrations
+langchain-ollama>=0.1.0             # Native local Ollama integration
+
+# ── Local Vector Store & RAG Engine ───────────────────────────────────────────
+chromadb>=0.5.0                     # Local vector database engine
+langchain-chroma>=0.1.0             # Chroma DB integration for LangChain
+sentence-transformers>=3.0.0        # HuggingFace sentence embeddings (all-MiniLM-L6-v2)
+langchain-huggingface>=0.0.3        # HuggingFace embeddings bridge
+huggingface-hub>=0.23.0             # HuggingFace Hub client
+tiktoken>=0.7.0                     # Token counter for chunking
+tf-keras>=2.15.0                    # Keras 3 / Transformers compatibility shim
+
+# ── Export & Document Generation ──────────────────────────────────────────────
+reportlab>=4.2.0                    # PDF generation engine
+fpdf2>=2.7.9                        # Lightweight PDF generator
+
+# ── Core Utilities ────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0                # Load env variables from .env
+numpy>=1.26.0                       # Numerical processing
+tqdm>=4.66.0                        # CLI progress tracking
+requests>=2.32.0                    # HTTP client utilities

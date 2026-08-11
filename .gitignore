@@ -1,0 +1,27 @@
+# Virtual environment & python cache
+.venv/
+.venv*/
+venv/
+__pycache__/
+*.pyc
+
+# Local environment & databases
+.env
+*.db
+tasks.db
+
+# Downloads & temp files
+downloads/
+downloades/
+*.m4a
+*.mp3
+*.wav
+*.mp4
+
+# Vector DB & cache
+vector_db/
+.chroma/
+
+# IDE settings
+.vscode/
+
