@@ -4,6 +4,7 @@ from utils.audio_processor import process_input
 from core.transcriber import transcribe_all
 from core.summarizer import summarize, generate_title
 from core.extractor import extract_action_items, extract_key_decisions, extract_questions
+from core.document_generator import generate_requirements_document, generate_solution_design
 from core.rag_engine import build_rag_chain, ask_question
 
 
@@ -35,6 +36,25 @@ def run_pipeline(
     decisions = extract_key_decisions(transcript)
     questions = extract_questions(transcript)
 
+    print("Generating requirements document...")
+    requirements_doc = generate_requirements_document(
+        title=title,
+        summary=summary,
+        transcript=transcript,
+        action_items=action_item,
+        decisions=decisions,
+        questions=questions,
+    )
+
+    print("Generating solution design document...")
+    solution_design = generate_solution_design(
+        title=title,
+        requirements_doc=requirements_doc,
+        summary=summary,
+        action_items=action_item,
+        decisions=decisions,
+    )
+
     rag_chain = None
     try:
         rag_chain = build_rag_chain(transcript)
@@ -48,6 +68,8 @@ def run_pipeline(
         "action_items": action_item,
         "key_decisions": decisions,
         "open_questions": questions,
+        "requirements_doc": requirements_doc,
+        "solution_design": solution_design,
         "rag_chain": rag_chain,
     }
     

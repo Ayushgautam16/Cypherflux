@@ -104,18 +104,16 @@ def insert_task_record(
 ) -> str:
     conn = db_connection()
     cursor = conn.cursor()
-    task_id = str(uuid.uuid4())
     now = datetime.now().isoformat()
     assigned_to = normalize_assignee(assigned_to)
     cursor.execute(
         """
         INSERT INTO tasks (
-            id, title, description, assigned_to, assigned_by, meeting_title,
+            title, description, assigned_to, assigned_by, meeting_title,
             due_date, priority, status, created_at, session_title, task_description, deadline
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
-            task_id,
             title,
             description or title,
             assigned_to,
@@ -130,6 +128,7 @@ def insert_task_record(
             due_date,
         ),
     )
+    task_id = str(cursor.lastrowid)
     conn.commit()
     conn.close()
     return task_id
@@ -190,7 +189,7 @@ def run_analysis_job(
     source_label: str,
 ) -> None:
     try:
-        _set_analysis_job(job_id, status="running", message="Running AI pipeline (transcribe → summarize → extract tasks)...")
+        _set_analysis_job(job_id, status="running", message="Running AI pipeline (transcribe → summarize → extract → documents)...")
         from main import run_pipeline
 
         result = run_pipeline(
@@ -208,13 +207,18 @@ def run_analysis_job(
         action_items = result.get("action_items", "")
         decisions = result.get("key_decisions", "")
         questions = result.get("open_questions", "")
+        requirements_doc = result.get("requirements_doc", "")
+        solution_design = result.get("solution_design", "")
 
         conn = db_connection()
         cursor = conn.cursor()
         cursor.execute(
             """
-            INSERT OR REPLACE INTO meetings (id, title, source, transcript, summary, key_points, decisions, action_items, participants, duration, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT OR REPLACE INTO meetings (
+                id, title, source, transcript, summary, key_points, decisions, action_items,
+                participants, duration, created_at, requirements_doc, solution_design
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 meeting_id,
@@ -228,6 +232,8 @@ def run_analysis_job(
                 user["name"],
                 "--",
                 datetime.now().isoformat(),
+                requirements_doc,
+                solution_design,
             ),
         )
         conn.commit()
@@ -252,6 +258,8 @@ def run_analysis_job(
                     "action_items": action_items,
                     "decisions": decisions,
                     "questions": questions,
+                    "requirements_doc": requirements_doc,
+                    "solution_design": solution_design,
                 },
                 "suggestions_added": suggestions_added,
             },
@@ -312,6 +320,13 @@ def ensure_backend_tables() -> None:
         )
         """
     )
+    meeting_cols = [row[1] for row in cursor.execute("PRAGMA table_info(meetings)").fetchall()]
+    for col_name, ddl in [
+        ("requirements_doc", "ALTER TABLE meetings ADD COLUMN requirements_doc TEXT"),
+        ("solution_design", "ALTER TABLE meetings ADD COLUMN solution_design TEXT"),
+    ]:
+        if col_name not in meeting_cols:
+            cursor.execute(ddl)
     conn.commit()
     conn.close()
 

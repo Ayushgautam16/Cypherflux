@@ -27,16 +27,46 @@ def init_task_db():
     """)
     # Handle existing DBs that may be missing columns — add them if absent
     existing_cols = [row[1] for row in cursor.execute("PRAGMA table_info(tasks)").fetchall()]
-    if 'session_title' not in existing_cols:
-        cursor.execute("ALTER TABLE tasks ADD COLUMN session_title TEXT NOT NULL DEFAULT 'Direct Task'")
-    if 'task_description' not in existing_cols:
-        cursor.execute("ALTER TABLE tasks ADD COLUMN task_description TEXT NOT NULL DEFAULT 'Task'")
-    if 'assigned_to' not in existing_cols:
-        cursor.execute("ALTER TABLE tasks ADD COLUMN assigned_to TEXT DEFAULT 'Unassigned'")
-    if 'deadline' not in existing_cols:
-        cursor.execute("ALTER TABLE tasks ADD COLUMN deadline TEXT DEFAULT 'Not specified'")
-    if 'status' not in existing_cols:
-        cursor.execute("ALTER TABLE tasks ADD COLUMN status TEXT DEFAULT 'Pending'")
+    migrations = [
+        ("session_title", "ALTER TABLE tasks ADD COLUMN session_title TEXT NOT NULL DEFAULT 'Direct Task'"),
+        ("task_description", "ALTER TABLE tasks ADD COLUMN task_description TEXT NOT NULL DEFAULT 'Task'"),
+        ("assigned_to", "ALTER TABLE tasks ADD COLUMN assigned_to TEXT DEFAULT 'Unassigned'"),
+        ("deadline", "ALTER TABLE tasks ADD COLUMN deadline TEXT DEFAULT 'Not specified'"),
+        ("status", "ALTER TABLE tasks ADD COLUMN status TEXT DEFAULT 'Pending'"),
+        ("title", "ALTER TABLE tasks ADD COLUMN title TEXT"),
+        ("description", "ALTER TABLE tasks ADD COLUMN description TEXT"),
+        ("assigned_by", "ALTER TABLE tasks ADD COLUMN assigned_by TEXT DEFAULT 'Admin'"),
+        ("meeting_title", "ALTER TABLE tasks ADD COLUMN meeting_title TEXT DEFAULT 'Direct Task'"),
+        ("due_date", "ALTER TABLE tasks ADD COLUMN due_date TEXT DEFAULT 'Not specified'"),
+        ("priority", "ALTER TABLE tasks ADD COLUMN priority TEXT DEFAULT 'Medium'"),
+    ]
+    for col_name, ddl in migrations:
+        if col_name not in existing_cols:
+            cursor.execute(ddl)
+    cursor.execute(
+        """
+        UPDATE tasks SET title = COALESCE(NULLIF(title, ''), task_description, 'Untitled Task')
+        WHERE title IS NULL OR title = ''
+        """
+    )
+    cursor.execute(
+        """
+        UPDATE tasks SET description = COALESCE(NULLIF(description, ''), task_description, title, 'Task')
+        WHERE description IS NULL OR description = ''
+        """
+    )
+    cursor.execute(
+        """
+        UPDATE tasks SET meeting_title = COALESCE(NULLIF(meeting_title, ''), session_title, 'Direct Task')
+        WHERE meeting_title IS NULL OR meeting_title = ''
+        """
+    )
+    cursor.execute(
+        """
+        UPDATE tasks SET due_date = COALESCE(NULLIF(due_date, ''), deadline, 'Not specified')
+        WHERE due_date IS NULL OR due_date = ''
+        """
+    )
     conn.commit()
     conn.close()
 

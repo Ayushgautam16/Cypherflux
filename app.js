@@ -490,6 +490,98 @@ function bindAnalysisFileInput() {
   updateAnalysisFileDisplay();
 }
 
+const PIPELINE_STEPS = [
+  'Audio Processing',
+  'Transcription',
+  'Title Generation',
+  'Summarisation',
+  'Extraction',
+  'Requirements Document',
+  'Solution Design',
+  'RAG Engine',
+];
+
+function escapeHtml(value) {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function slugifyFilename(value) {
+  return String(value || 'meeting')
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/\s+/g, '_')
+    .slice(0, 48) || 'meeting';
+}
+
+function downloadTextFile(filename, content) {
+  if (!content) return;
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function findMeetingById(meetingId) {
+  if (!meetingId) return null;
+  if (String(state.analysis?.meeting?.id) === String(meetingId)) {
+    return state.analysis.meeting;
+  }
+  return (state.bootstrap?.meetings || []).find(item => String(item.id) === String(meetingId)) || null;
+}
+
+function renderProjectDocuments(meeting, meetingId = '') {
+  if (!meeting) return '';
+  const req = meeting.requirements_doc || '';
+  const sol = meeting.solution_design || '';
+  if (!req && !sol) {
+    return '<div class="form-note">Project documents will appear here after the next meeting analysis.</div>';
+  }
+  const idAttr = meetingId ? ` data-meeting-id="${meetingId}"` : '';
+  return `
+    <article class="meeting-card doc-card"${idAttr}>
+      <strong>Project Documents</strong>
+      <div class="doc-actions">
+        ${req ? `<button type="button" class="ghost-btn" data-download-doc="requirements">Download Requirements Doc</button>` : ''}
+        ${sol ? `<button type="button" class="ghost-btn" data-download-doc="solution">Download Solution Design</button>` : ''}
+      </div>
+      ${req ? `
+        <details class="doc-panel">
+          <summary>Requirements Document</summary>
+          <pre class="doc-preview mono">${escapeHtml(req)}</pre>
+        </details>
+      ` : ''}
+      ${sol ? `
+        <details class="doc-panel">
+          <summary>Solution Design</summary>
+          <pre class="doc-preview mono">${escapeHtml(sol)}</pre>
+        </details>
+      ` : ''}
+    </article>
+  `;
+}
+
+function handleDocumentDownload(meetingId, kind) {
+  const meeting = findMeetingById(meetingId);
+  if (!meeting) return;
+  const base = slugifyFilename(meeting.title);
+  if (kind === 'requirements' && meeting.requirements_doc) {
+    downloadTextFile(`${base}_requirements.txt`, meeting.requirements_doc);
+    return;
+  }
+  if (kind === 'solution' && meeting.solution_design) {
+    downloadTextFile(`${base}_solution_design.txt`, meeting.solution_design);
+  }
+}
+
 function renderMeetingChatPanel() {
   const meetingId = state.analysis?.meeting?.id;
   const messages = state.analysisChat || [];
@@ -513,17 +605,23 @@ function renderMeetingChatPanel() {
 }
 
 function renderMeetingAnalysisSidePanels() {
+  const meeting = state.analysis?.meeting;
   secondaryPanel.innerHTML = cardShell('Analysis Results', 'Latest run', state.analysis ? `
     <div class="grid-cards">
-      <article class="meeting-card"><strong>${state.analysis.meeting?.title || 'Meeting title'}</strong><div class="muted">Summary: ${state.analysis.meeting?.summary || ''}</div></article>
-      <article class="meeting-card"><strong>Action Items</strong><div class="muted mono">${state.analysis.meeting?.action_items || ''}</div></article>
+      <article class="meeting-card">
+        <strong>${meeting?.title || 'Meeting title'}</strong>
+        <div class="muted"><strong>Summary:</strong></div>
+        <div class="muted mono summary-block">${escapeHtml(meeting?.summary || 'Summary not available yet.')}</div>
+      </article>
+      <article class="meeting-card"><strong>Action Items</strong><div class="muted mono">${meeting?.action_items || ''}</div></article>
+      ${renderProjectDocuments(meeting, meeting?.id || '')}
     </div>
   ` : `<div class="form-note">No analysis run yet.</div>`);
   tertiaryPanel.innerHTML = state.analysis?.meeting?.id
     ? renderMeetingChatPanel()
     : cardShell('Pipeline Status', 'Live processing steps', `
       <div id="pipelineSteps" style="display:flex; flex-direction:column; gap:10px; padding:4px 0">
-        ${['Audio Processing','Transcription','Title Generation','Summarisation','Extraction','RAG Engine'].map((step,i) =>
+        ${PIPELINE_STEPS.map((step, i) =>
           `<div class="pipeline-step" id="pipe-step-${i}" style="display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); transition:all 0.4s ease">
             <span class="pipe-icon" style="width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:0.75rem; background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.3); flex-shrink:0">○</span>
             <span style="font-size:0.88rem; color:rgba(255,255,255,0.45)">${step}</span>
@@ -824,7 +922,9 @@ function renderDashboard() {
                 ${isAdmin ? `<button type="button" class="ghost-btn" data-delete-meeting="${m.id || ''}" style="color:var(--danger)">Delete</button>` : ''}
               </div>
             </div>
-            <div class="muted"><strong>Summary:</strong> ${m.summary || 'Summary ready'}</div>
+            <div class="muted"><strong>Summary:</strong></div>
+            <div class="muted mono summary-block">${escapeHtml(m.summary || 'Summary ready')}</div>
+            ${renderProjectDocuments(m, m.id || '')}
             <div class="muted"><strong>Action Items:</strong></div>
             <div class="muted mono" style="white-space:pre-wrap; background:rgba(0,0,0,0.2); padding:10px; border-radius:10px">${m.action_items || 'No action items recorded.'}</div>
           </article>
@@ -1090,7 +1190,7 @@ async function finishAnalysisJob(result) {
   const analysisState = document.getElementById('analysisState');
   const runBtn = document.getElementById('runAnalysisBtn');
   if (analysisState) {
-    analysisState.innerHTML = `<span style="color:#22c55e">✓ Analysis complete! ${result.suggestions_added || 0} task suggestion(s) prepared for Admin review.</span>`;
+    analysisState.innerHTML = `<span style="color:#22c55e">✓ Analysis complete! ${result.suggestions_added || 0} task suggestion(s) prepared. Requirements and solution design documents are ready.</span>`;
   }
   if (runBtn) {
     runBtn.disabled = false;
@@ -1152,7 +1252,7 @@ function updateAnalysisStateMessage(message, isError = false) {
 
 async function runPipelineAnimation() {
   const steps = document.querySelectorAll('.pipeline-step');
-  const delays = [0, 1200, 2400, 3800, 5400, 7200];
+  const delays = [0, 1200, 2400, 3800, 5400, 7200, 9000, 10800];
   steps.forEach((step, i) => {
     setTimeout(() => {
       step.style.background = 'rgba(245,158,11,0.08)';
@@ -1447,6 +1547,14 @@ function attachEvents() {
     const deleteMeetingBtn = e.target.closest('[data-delete-meeting]');
     if (deleteMeetingBtn) {
       await deleteMeeting(deleteMeetingBtn.dataset.deleteMeeting);
+      return;
+    }
+
+    const downloadDocBtn = e.target.closest('[data-download-doc]');
+    if (downloadDocBtn) {
+      const card = downloadDocBtn.closest('[data-meeting-id]');
+      const meetingId = card?.dataset.meetingId || state.analysis?.meeting?.id;
+      handleDocumentDownload(meetingId, downloadDocBtn.dataset.downloadDoc);
       return;
     }
 

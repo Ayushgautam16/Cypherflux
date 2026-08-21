@@ -356,6 +356,12 @@ select option:hover {
 .task-actions button { border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.02); color: var(--text); padding: 9px 12px; cursor: pointer; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .muted { color: var(--muted); }
+.doc-card { display: grid; gap: 12px; }
+.doc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.doc-panel { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: rgba(255,255,255,0.02); }
+.doc-panel summary { cursor: pointer; font-weight: 700; margin-bottom: 8px; }
+.doc-preview { max-height: 260px; overflow: auto; white-space: pre-wrap; margin: 0; padding: 10px; border-radius: 10px; background: rgba(0,0,0,0.18); font-size: 0.82rem; line-height: 1.45; }
+.summary-block { white-space: pre-wrap; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 10px; margin-top: 6px; line-height: 1.5; }
 
 .modal-overlay {
   position: fixed;
