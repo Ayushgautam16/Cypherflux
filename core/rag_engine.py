@@ -11,6 +11,7 @@ from langchain_core.runnables import RunnableLambda, RunnablePassthrough
 from core.vector_store import build_vector_store, get_retriever
 
 SYSTEM_PROMPT = """You are an expert meeting assistant. Answer the user's question
+
 based ONLY on the meeting transcript context provided below.
 
 If the answer is not found in the context, say:
