@@ -25,6 +25,7 @@ Context from meeting transcript:
 
 def get_llm():
     provider = os.getenv("LLM_PROVIDER", "ollama").lower()
+    
     if provider == "mistral" and os.getenv("MISTRAL_API_KEY"):
         from langchain_mistralai import ChatMistralAI
 
