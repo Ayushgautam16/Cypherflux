@@ -622,11 +622,11 @@ function renderMeetingAnalysisSidePanels() {
     : cardShell('Pipeline Status', 'Live processing steps', `
       <div id="pipelineSteps" style="display:flex; flex-direction:column; gap:10px; padding:4px 0">
         ${PIPELINE_STEPS.map((step, i) =>
-          `<div class="pipeline-step" id="pipe-step-${i}" style="display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); transition:all 0.4s ease">
+      `<div class="pipeline-step" id="pipe-step-${i}" style="display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); transition:all 0.4s ease">
             <span class="pipe-icon" style="width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:0.75rem; background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.3); flex-shrink:0">○</span>
             <span style="font-size:0.88rem; color:rgba(255,255,255,0.45)">${step}</span>
           </div>`
-        ).join('')}
+    ).join('')}
       </div>
     `);
   bindMeetingChatForm();
@@ -775,11 +775,11 @@ function renderDashboard() {
     if (!formExists) {
       primaryPanel.innerHTML = cardShell('Meeting Analysis', 'Analyze meetings without changing the core processing logic', `
         <div class="field-grid two-col">
-          <label>Input source<select id="analysisSourceType"><option value="youtube"${savedSrcType==='youtube'?' selected':''}>YouTube URL</option><option value="upload"${savedSrcType==='upload'?' selected':''}>Upload Audio/Video</option><option value="localfile"${savedSrcType==='localfile'?' selected':''}>Local File Path</option></select></label>
+          <label>Input source<select id="analysisSourceType"><option value="youtube"${savedSrcType === 'youtube' ? ' selected' : ''}>YouTube URL</option><option value="upload"${savedSrcType === 'upload' ? ' selected' : ''}>Upload Audio/Video</option><option value="localfile"${savedSrcType === 'localfile' ? ' selected' : ''}>Local File Path</option></select></label>
           <label>Language<select id="analysisLanguage"><option>english</option><option>hinglish</option></select></label>
-          <label id="analysisTextLabel" style="display:${savedSrcType==='youtube'?'grid':'none'}">YouTube URL<input id="analysisSource" type="text" value="${savedSrc}" placeholder="https://www.youtube.com/watch?v=..."></label>
-          <label id="analysisLocalLabel" style="display:${savedSrcType==='localfile'?'grid':'none'}">Local File Path<input id="analysisSourceLocal" type="text" value="${savedLocalSrc}" placeholder="C:/path/to/meeting.mp4"></label>
-          <div id="analysisFileLabel" class="file-upload-wrap" style="display:${savedSrcType==='upload'?'grid':'none'}">
+          <label id="analysisTextLabel" style="display:${savedSrcType === 'youtube' ? 'grid' : 'none'}">YouTube URL<input id="analysisSource" type="text" value="${savedSrc}" placeholder="https://www.youtube.com/watch?v=..."></label>
+          <label id="analysisLocalLabel" style="display:${savedSrcType === 'localfile' ? 'grid' : 'none'}">Local File Path<input id="analysisSourceLocal" type="text" value="${savedLocalSrc}" placeholder="C:/path/to/meeting.mp4"></label>
+          <div id="analysisFileLabel" class="file-upload-wrap" style="display:${savedSrcType === 'upload' ? 'grid' : 'none'}">
             <span>Upload Audio/Video</span>
             <div class="file-upload-field">
               <input id="analysisFile" type="file" accept="audio/*,video/*,.mp3,.mp4,.wav,.m4a,.webm,.mkv,.avi,.mov">
@@ -1507,7 +1507,7 @@ function attachEvents() {
     }
 
     if (e.target.closest('#profileLogoutBtn') || e.target.closest('#logoutBtn')) {
-      try { await api('/api/logout', { method: 'GET' }); } catch {}
+      try { await api('/api/logout', { method: 'GET' }); } catch { }
       state.token = '';
       state.user = null;
       state.bootstrap = null;
