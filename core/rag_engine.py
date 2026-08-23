@@ -1,6 +1,7 @@
 import os
 
 os.environ.setdefault("USE_TF", "0")
+
 os.environ.setdefault("USE_TORCH", "1")
 
 from langchain_core.output_parsers import StrOutputParser
@@ -10,6 +11,7 @@ from langchain_core.runnables import RunnableLambda, RunnablePassthrough
 from core.vector_store import build_vector_store, get_retriever
 
 SYSTEM_PROMPT = """You are an expert meeting assistant. Answer the user's question
+
 based ONLY on the meeting transcript context provided below.
 
 If the answer is not found in the context, say:
@@ -23,6 +25,7 @@ Context from meeting transcript:
 
 def get_llm():
     provider = os.getenv("LLM_PROVIDER", "ollama").lower()
+    
     if provider == "mistral" and os.getenv("MISTRAL_API_KEY"):
         from langchain_mistralai import ChatMistralAI
 
