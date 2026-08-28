@@ -10,6 +10,7 @@ def get_llm():
         from langchain_mistralai import ChatMistralAI
         return ChatMistralAI(model="mistral-small-latest", mistral_api_key=os.getenv("MISTRAL_API_KEY"), temperature=0.3)
     
+    
     model_name = os.getenv("OLLAMA_MODEL", "llama3.2:1b")
     os.environ["OLLAMA_NUM_GPU"] = os.getenv("OLLAMA_NUM_GPU", "0")
     try:
