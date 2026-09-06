@@ -264,7 +264,7 @@ function handleDemoRequest(path, options = {}) {
         profile.tasks = [newTask, ...(profile.tasks || [])];
       }
     });
-    return { ok: true, task: newTask, task_id: newTask.id, assigned_to: assigned_to };
+    return { ok: true, task: newTask, task_id: newTask.id, assigned_to: assigned_to }; 
   }
   if (path === '/api/tasks/update') {
     const payload = JSON.parse(options.body || '{}');
