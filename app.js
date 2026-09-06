@@ -206,6 +206,7 @@ function handleDemoRequest(path, options = {}) {
         meeting,
         suggestions_added: 1,
       });
+      
     }, 1500);
     return { job_id: jobId, status: 'running', message: 'Analysis started in background.' };
   }
